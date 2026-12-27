@@ -1,10 +1,15 @@
 """Command line entry point."""
 
+import sys
+
 from askwell.agent import ask
 
 
 def main() -> None:
-    print(ask(input("You: ")))
+    try:
+        print(ask(input("You: ")))
+    except ConnectionError as error:
+        sys.exit(str(error))
 
 
 if __name__ == "__main__":

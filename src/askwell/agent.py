@@ -8,8 +8,8 @@ from askwell.middleware import plain_text_results
 from askwell.prompts import SYSTEM_PROMPT
 
 
-def build_agent(tools: list):
-    """Create the agent with the given tools."""
+def build_agent(tools: list, checkpointer):
+    """Create the agent. The checkpointer saves its conversations."""
     # "parsed" keeps the model's <think> text out of its answers.
     model = init_chat_model(MODEL, reasoning_format="parsed")
     return create_agent(
@@ -17,4 +17,5 @@ def build_agent(tools: list):
         tools=tools,
         system_prompt=SYSTEM_PROMPT,
         middleware=[plain_text_results],
+        checkpointer=checkpointer,
     )

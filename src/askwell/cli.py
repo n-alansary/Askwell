@@ -3,27 +3,34 @@
 import asyncio
 import sys
 
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+
 from askwell.agent import build_agent
+from askwell.config import CHATS_FILE
 from askwell.tools import database_tools, get_current_time
 
 
 async def chat() -> None:
     """Answer questions until the user types "exit"."""
+    # The same name continues the same chat, even in a later run.
+    thread_id = input("Chat name: ").strip() or "default"
+    config = {"configurable": {"thread_id": thread_id}}
     # The server and the agent are created once and shared by every question.
-    async with database_tools() as db_tools:
-        agent = build_agent([get_current_time, *db_tools])
-        messages = []
+    async with (
+        database_tools() as db_tools,
+        AsyncSqliteSaver.from_conn_string(str(CHATS_FILE)) as checkpointer,
+    ):
+        agent = build_agent([get_current_time, *db_tools], checkpointer)
         while True:
             question = input("You: ").strip()
             if question == "exit":
                 break
             if not question:
                 continue
-            messages.append({"role": "user", "content": question})
-            result = await agent.ainvoke({"messages": messages})
-            # The result holds the whole conversation, so the agent remembers it.
-            messages = result["messages"]
-            print("Askwell:", messages[-1].content)
+            # Only the new question is sent; the checkpointer adds the earlier messages.
+            message = {"role": "user", "content": question}
+            result = await agent.ainvoke({"messages": [message]}, config)
+            print("Askwell:", result["messages"][-1].content)
 
 
 def main() -> None:

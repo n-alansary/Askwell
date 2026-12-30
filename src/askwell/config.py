@@ -1,6 +1,7 @@
 """Settings, read from the environment and .env."""
 
 import os
+from pathlib import Path
 from urllib.parse import quote
 
 from dotenv import load_dotenv
@@ -8,6 +9,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 MODEL = "groq:qwen/qwen3.8-27b"
+
+# Saved chats. The path is fixed so every run finds the same file.
+CHATS_FILE = Path(__file__).resolve().parents[2] / "chats.db"
 
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "localhost")
 POSTGRES_PORT = int(os.getenv("POSTGRES_PORT", "5432"))

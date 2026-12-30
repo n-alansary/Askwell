@@ -3,6 +3,7 @@
 import asyncio
 import sys
 
+import groq
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from askwell.agent import build_agent
@@ -29,7 +30,12 @@ async def chat() -> None:
                 continue
             # Only the new question is sent; the checkpointer adds the earlier messages.
             message = {"role": "user", "content": question}
-            result = await agent.ainvoke({"messages": [message]}, config)
+            try:
+                result = await agent.ainvoke({"messages": [message]}, config)
+            except groq.APIError as error:
+                # Groq's client has already retried; keep the chat open.
+                print("Couldn't get an answer from the model:", error)
+                continue
             print("Askwell:", result["messages"][-1].content)
 
 

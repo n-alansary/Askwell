@@ -10,6 +10,9 @@ load_dotenv()
 
 MODEL = "groq:qwen/qwen3.8-27b"
 
+# A question normally takes a few model calls; this stops an agent that keeps looping.
+MAX_MODEL_CALLS = 10
+
 # Saved chats. The path is fixed so every run finds the same file.
 CHATS_FILE = Path(__file__).resolve().parents[2] / "chats.db"
 

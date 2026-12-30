@@ -1,9 +1,10 @@
 """The Askwell agent."""
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.chat_models import init_chat_model
 
-from askwell.config import MODEL
+from askwell.config import MAX_MODEL_CALLS, MODEL
 from askwell.middleware import plain_text_results
 from askwell.prompts import SYSTEM_PROMPT
 
@@ -16,6 +17,9 @@ def build_agent(tools: list, checkpointer):
         model=model,
         tools=tools,
         system_prompt=SYSTEM_PROMPT,
-        middleware=[plain_text_results],
+        middleware=[
+            plain_text_results,
+            ModelCallLimitMiddleware(run_limit=MAX_MODEL_CALLS),
+        ],
         checkpointer=checkpointer,
     )

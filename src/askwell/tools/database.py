@@ -8,7 +8,7 @@ from langchain_core.tools import BaseTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.tools import load_mcp_tools
 
-from askwell.config import POSTGRES_HOST, POSTGRES_PORT, database_uri
+from askwell.config import POSTGRES_HOST, POSTGRES_PORT, agent_database_uri
 
 # The server offers more tools; these are enough to answer questions.
 ALLOWED_TOOLS = {"list_schemas", "list_objects", "get_object_details", "execute_sql"}
@@ -38,7 +38,7 @@ async def database_tools() -> AsyncIterator[list[BaseTool]]:
                 "command": "uvx",
                 # "restricted" makes the server refuse anything but reads.
                 "args": ["postgres-mcp==0.4.0", "--access-mode=restricted"],
-                "env": {"DATABASE_URI": database_uri()},
+                "env": {"DATABASE_URI": agent_database_uri()},
             }
         }
     )
